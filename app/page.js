@@ -11,23 +11,26 @@ import {
   X,
   Check,
   Search,
+  Copy,
 } from "lucide-react";
 
-const PROVIDERS = ["WP Engine", "Elementor", "Kinsta", "WPX Hosting", "Other"];
+const PROVIDERS = ["WordPress", "Wix", "Squarespace", "Other"];
 const STAGES = [
   "Contacted 1 time",
   "Contacted 2 times",
-  "On calling stage",
-  "Signed up",
+  "Contacted 3 times",
+  "Users",
   "Unsubscribed",
+  "Unresponsive",
 ];
 
 const STAGE_COLORS = {
   "Contacted 1 time": "#3b82f6",
   "Contacted 2 times": "#8b5cf6",
-  "On calling stage": "#f59e0b",
-  "Signed up": "#10b981",
+  "Contacted 3 times": "#f59e0b",
+  Users: "#10b981",
   Unsubscribed: "#ef4444",
+  Unresponsive: "#9ca3af",
 };
 
 const CARD_COLORS = [
@@ -63,11 +66,12 @@ export default function CRMTracker() {
   const [loadingLogs, setLoadingLogs] = useState(false);
   const [touchStartPos, setTouchStartPos] = useState(null);
   const [isDraggingTouch, setIsDraggingTouch] = useState(false);
+  const [copiedContactId, setCopiedContactId] = useState(null);
 
   const [formData, setFormData] = useState({
     name: "",
     url: "",
-    provider: "",
+    provider: "WordPress",
     otherProvider: "",
     additionalInfo: "",
   });
@@ -435,6 +439,27 @@ export default function CRMTracker() {
       default:
         return "var(--text-secondary)";
     }
+  };
+
+  const copyContactInfo = (contact) => {
+    const info = `Name: ${contact.name}
+URL: ${contact.url}
+Provider: ${contact.provider || "N/A"}
+Additional Info: ${contact.additionalInfo || "N/A"}
+Stage: ${contact.stage}`;
+
+    navigator.clipboard
+      .writeText(info)
+      .then(() => {
+        setCopiedContactId(contact.id);
+        setTimeout(() => {
+          setCopiedContactId(null);
+        }, 2000); // Show tick for 2 seconds
+      })
+      .catch((err) => {
+        console.error("Failed to copy:", err);
+        alert("Failed to copy to clipboard");
+      });
   };
 
   if (loading || !isAuthenticated) {
@@ -1112,9 +1137,12 @@ export default function CRMTracker() {
           className="kanban-container"
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(5, 1fr)",
+            gridTemplateColumns: "repeat(3, minmax(272px, 1fr))",
             gap: "1.5rem",
             marginBottom: "2rem",
+            overflowX: "auto",
+            overflowY: "visible",
+            paddingBottom: "1rem",
           }}
         >
           {STAGES.map((stage) => (
@@ -1221,6 +1249,59 @@ export default function CRMTracker() {
                         }
                       }}
                     >
+                      {editingContact !== contact.id && (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            copyContactInfo(contact);
+                          }}
+                          style={{
+                            position: "absolute",
+                            top: "0.75rem",
+                            right: "0.75rem",
+                            padding: "0.4rem",
+                            borderRadius: "0.375rem",
+                            background:
+                              copiedContactId === contact.id
+                                ? "#10b981"
+                                : "var(--surface-color)",
+                            border: "1px solid var(--border-color)",
+                            color:
+                              copiedContactId === contact.id
+                                ? "white"
+                                : "var(--text-primary)",
+                            cursor: "pointer",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            transition: "all 0.2s",
+                            zIndex: 10,
+                          }}
+                          onMouseOver={(e) => {
+                            if (copiedContactId !== contact.id) {
+                              e.currentTarget.style.background = "#10b981";
+                              e.currentTarget.style.color = "white";
+                              e.currentTarget.style.borderColor = "#10b981";
+                            }
+                          }}
+                          onMouseOut={(e) => {
+                            if (copiedContactId !== contact.id) {
+                              e.currentTarget.style.background =
+                                "var(--surface-color)";
+                              e.currentTarget.style.color =
+                                "var(--text-primary)";
+                              e.currentTarget.style.borderColor =
+                                "var(--border-color)";
+                            }
+                          }}
+                        >
+                          {copiedContactId === contact.id ? (
+                            <Check size={14} />
+                          ) : (
+                            <Copy size={14} />
+                          )}
+                        </button>
+                      )}
                       {editingContact === contact.id ? (
                         <div
                           style={{
