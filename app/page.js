@@ -1408,6 +1408,33 @@ Stage: ${contact.stage}`;
                               outline: "none",
                             }}
                           />
+
+                          {/* ADD THIS SELECT DROPDOWN */}
+                          <select
+                            value={editForm.stage}
+                            onChange={(e) =>
+                              setEditForm({
+                                ...editForm,
+                                stage: e.target.value,
+                              })
+                            }
+                            style={{
+                              padding: "0.5rem",
+                              border: "1px solid var(--border-color)",
+                              borderRadius: "0.375rem",
+                              background: "var(--surface-color)",
+                              color: "var(--text-primary)",
+                              fontSize: "0.875rem",
+                              outline: "none",
+                            }}
+                          >
+                            {STAGES.map((stage) => (
+                              <option key={stage} value={stage}>
+                                {stage}
+                              </option>
+                            ))}
+                          </select>
+
                           <div
                             style={{
                               display: "flex",
