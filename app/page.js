@@ -16,20 +16,20 @@ import {
 
 const PROVIDERS = ["WordPress", "Wix", "Squarespace", "Other"];
 const STAGES = [
-  "Contacted 1 time",
-  "Contacted 2 times",
-  "Contacted 3 times",
+  "Contacted",
+  "Currently Discussing",
+  "Maybe in the future",
   "Users",
-  "Unsubscribed",
+  "Unsubscribed/Not Interested",
   "Unresponsive",
 ];
 
 const STAGE_COLORS = {
-  "Contacted 1 time": "#3b82f6",
-  "Contacted 2 times": "#8b5cf6",
-  "Contacted 3 times": "#f59e0b",
+  "Contacted": "#3b82f6",
+  "Currently Discussing": "#8b5cf6",
+  "Maybe in the future": "#f59e0b",
   Users: "#10b981",
-  Unsubscribed: "#ef4444",
+  "Unsubscribed/Not Interested": "#ef4444",
   Unresponsive: "#9ca3af",
 };
 
